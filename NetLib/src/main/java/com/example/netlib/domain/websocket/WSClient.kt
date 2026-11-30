@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface WSClient {
 
-    val session: Flow<WSEvent>
+    val event: Flow<WSEvent>
     val IsConnected: Boolean
 
     suspend fun connect()
@@ -14,10 +14,10 @@ interface WSClient {
 
     suspend fun ping()
 
-    suspend fun subscribeSlot()
+    suspend fun subscribeSlot(date: String , doctor: String)
 
-    suspend fun unsubscribeSlot()
+    suspend fun unsubscribeSlot(date: String? , doctor: String?)
 
-    suspend fun queueDemo()
+    suspend fun queueDemo(appointmentId: String)
 
 }

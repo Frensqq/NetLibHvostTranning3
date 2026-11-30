@@ -11,6 +11,6 @@ interface WSConnection {
 
     suspend fun send(message: String)
 
-    suspend fun listen(onMessage: suspend(String) -> Unit)
-    
+    suspend fun listen(onMessage: suspend(String) -> Unit): Int?
+
 }
