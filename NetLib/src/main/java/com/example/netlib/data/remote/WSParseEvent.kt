@@ -23,8 +23,6 @@ internal fun parse(message: String,
                    json: Json): WSEvent? {
 
     return try {
-
-
         val event = json.parseToJsonElement(message)
         val type = (event as? JsonObject)
             ?.get("type")

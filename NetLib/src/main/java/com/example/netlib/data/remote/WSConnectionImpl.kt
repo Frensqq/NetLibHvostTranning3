@@ -3,6 +3,7 @@ package com.example.netlib.data.remote
 import com.example.netlib.domain.websocket.WSConnection
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocketSession
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.url
 import io.ktor.http.HttpHeaders
@@ -24,7 +25,7 @@ internal class WSConnectionImpl (
 
         session = httpClient.webSocketSession {
             url(wsUrl)
-            parameter(HttpHeaders.Authorization, token)
+            header(HttpHeaders.Authorization, token)
         }
     }
 
@@ -59,7 +60,7 @@ internal class WSConnectionImpl (
         for (frame in currentSession.incoming){
             when(frame){
                 is Frame.Text -> onMessage(frame.readText())
-                is Frame.Close -> currentSession.closeReason.await()?.code?.toInt()
+                is Frame.Close -> return currentSession.closeReason.await()?.code?.toInt()
                 else -> Unit
             }
         }

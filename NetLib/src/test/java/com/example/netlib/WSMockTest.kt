@@ -72,7 +72,7 @@ class WSMockTest {
 
     @Test
     fun subscriptionRestore() = runBlocking {
-        val connection = WSFakeConnection()
+        val connection = FakeWsConnection()
         connection.closeCode = null
 
         val helloEvent = parse(connection.message, json)
@@ -84,8 +84,8 @@ class WSMockTest {
             getToken = { "test-token" }
         )
 
-        client.subscribeSlot("doctor-test", "2026-11-02")
-        connection.sentMessage.clear()
+        client.subscribeSlot("2026-11-02", "doctor-test")
+        connection.sentMessages.clear()
 
         client.connect()
 
@@ -95,8 +95,8 @@ class WSMockTest {
             }
         }
 
-        val subscriptions = connection.sentMessage.count {
-            it.contains("\"doctor\":\"doctor-1\"")
+        val subscriptions = connection.sentMessages.count {
+            it.contains("\"doctor\":\"doctor-test\"")
         }
 
         assertEquals(2, connection.connectCount)
@@ -108,7 +108,7 @@ class WSMockTest {
 
     @Test
     fun closeCode4001NotReconnect() = runTest {
-        val connection = WSFakeConnection()
+        val connection = FakeWsConnection()
         connection.disconnectFirst = false
         connection.closeCode = 4001
 

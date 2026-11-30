@@ -54,8 +54,8 @@ internal class WSClientImpl(
     override val event: Flow<WSEvent> = _event.asSharedFlow()
 
 
-
-    var connected: Boolean = false
+    @Volatile
+    private var connected: Boolean = false
 
     override val IsConnected: Boolean
         get() = connected
@@ -152,13 +152,20 @@ internal class WSClientImpl(
 
 
     override suspend fun disconnect() {
-        connected = false
+        lifecycleMutex.withLock {
+            connected = false
 
-        val currentJob = listenJob
-        listenJob = null
-        currentJob?.cancelAndJoin()
+            val job = listenJob
+            listenJob = null
 
-        connection.disconnection()
+            job?.cancelAndJoin()
+            subscribedMutex.withLock {
+                activeDoctor = null
+                activeDate = null
+            }
+
+            connection.disconnection()
+        }
     }
 
     override suspend fun ping() {
@@ -200,7 +207,7 @@ internal class WSClientImpl(
 
     override suspend fun unsubscribeSlot(date: String?, doctor: String? ) {
         subscribedMutex.withLock {
-            if ((date == activeDate || date == null) && (doctor == activeDoctor || doctor == null)){
+            if ((doctor == null || doctor == activeDoctor ) && (date == null || date == activeDate)){
                 activeDoctor = null
                 activeDate = null
             }
