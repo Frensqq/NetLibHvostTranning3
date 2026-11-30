@@ -16,7 +16,6 @@ internal class WSConnectionImpl (
     private val wsUrl: String
 ): WSConnection{
 
-
     @Volatile
     var session: DefaultWebSocketSession? = null
 

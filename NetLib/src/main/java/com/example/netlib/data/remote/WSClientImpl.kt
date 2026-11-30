@@ -3,6 +3,7 @@ package com.example.netlib.data.remote
 import com.example.netlib.data.remote.DTO.PingEventOut
 import com.example.netlib.data.remote.DTO.QueueDemoEventOut
 import com.example.netlib.data.remote.DTO.SubscribeEventOut
+import com.example.netlib.data.remote.DTO.UnsubscribeEventOut
 import com.example.netlib.domain.models.ErrorEvent
 import com.example.netlib.domain.models.HelloEvent
 import com.example.netlib.domain.models.WSEvent
@@ -146,6 +147,10 @@ internal class WSClientImpl(
         }
     }
 
+
+
+
+
     override suspend fun disconnect() {
         connected = false
 
@@ -164,32 +169,32 @@ internal class WSClientImpl(
         )
     }
 
+
     override suspend fun subscribeSlot(date: String, doctor: String) {
         subscribedMutex.withLock {
-            if (date == activeDate && doctor == activeDoctor) return
-            if (activeDoctor != null && connected){
+
+            if (activeDate == date && activeDoctor == doctor) return
+            if (connected && activeDoctor != null){
+                connection.send(json.encodeToString(
+                    UnsubscribeEventOut(
+                        doctor = activeDoctor,
+                        date = activeDate
+                    )
+                ))
+            }
+            activeDoctor = doctor
+            activeDate = date
+
+            if (connected) {
                 connection.send(
                     json.encodeToString(
-                        unsubscribeSlot(
-                            date = activeDate,
-                            doctor = activeDoctor
+                        SubscribeEventOut(
+                            doctor = doctor,
+                            date = date
                         )
                     )
                 )
             }
-
-            activeDate = date
-            activeDoctor = doctor
-
-            if (connected){
-                json.encodeToString(
-                    subscribeSlot(
-                        date = date,
-                        doctor = doctor
-                    )
-                )
-            }
-
         }
     }
 
