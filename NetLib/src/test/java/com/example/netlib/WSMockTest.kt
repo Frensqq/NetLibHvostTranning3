@@ -84,7 +84,7 @@ class WSMockTest {
             getToken = { "test-token" }
         )
 
-        client.subscribeSlot("2026-11-02", "doctor-test")
+        client.subscribeSlot("2026-11-02", "doctor-test")  //вот тут перепутал местами date и doctor
         connection.sentMessages.clear()
 
         client.connect()
