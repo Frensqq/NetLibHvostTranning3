@@ -16,6 +16,7 @@ import com.example.netlib.domain.models.DelayEvent
 import com.example.netlib.domain.models.ErrorEvent
 import com.example.netlib.domain.models.HelloEvent
 import com.example.netlib.domain.models.PongEvent
+import com.example.netlib.domain.models.QueueDemoStartedEvent
 import com.example.netlib.domain.models.QueueEvent
 import com.example.netlib.domain.models.SlotFreedEvent
 import com.example.netlib.domain.models.SlotTakenEvent
@@ -108,7 +109,9 @@ internal fun QueueEventDTO.toDomain() = QueueEvent(
     message = message
 )
 
-internal fun QueueDemoStartedEventDTO.toDomain() = QueueDemoStartedEventDTO(
+internal fun QueueDemoStartedEventDTO.toDomain() = QueueDemoStartedEvent(
     appointmentId = appointmentId,
     stepSec = stepSec
 )
+
+
